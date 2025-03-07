@@ -9,6 +9,7 @@ services:
       - REDIS_HOST=redis
     networks:
       - poll-tier
+    restart: always
 
   redis:
     image: redis:7
@@ -17,6 +18,7 @@ services:
     networks:
       - poll-tier
       - back-tier
+    restart: always
 
   worker:
     build: ./worker
@@ -29,6 +31,7 @@ services:
       - POSTGRES_PASSWORD=pass
     networks:
       - back-tier
+    restart: always
 
   db:
     image: postgres:16
@@ -38,9 +41,11 @@ services:
       - POSTGRES_PASSWORD=pass
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
     networks:
       - back-tier
       - result-tier
+    restart: always
 
   result:
     build: ./result
@@ -54,6 +59,7 @@ services:
       - POSTGRES_PASSWORD=pass
     networks:
       - result-tier
+    restart: always
 
 volumes:
   db-data:
